@@ -2,6 +2,7 @@ const path=require('node:path');
 const cdk=require('aws-cdk-lib');
 const s3=cdk.aws_s3, cf=cdk.aws_cloudfront, o=cdk.aws_cloudfront_origins, s3deploy=cdk.aws_s3_deployment;
 const db=cdk.aws_dynamodb, l=cdk.aws_lambda, iam=cdk.aws_iam, logs=cdk.aws_logs, api=cdk.aws_apigatewayv2, integrations=cdk.aws_apigatewayv2_integrations, auth=cdk.aws_apigatewayv2_authorizers, co=cdk.aws_cognito, dns=cdk.aws_route53;
+const sns=cdk.aws_sns, eventSources=cdk.aws_lambda_event_sources;
 const app=new cdk.App();
 const domain=app.node.tryGetContext('domain');
 const stack=new cdk.Stack(app,'UgokuwebIntake',{stackName:domain?'UgokuwebIntakeLive':'UgokuwebIntake',env:{account:process.env.CDK_DEFAULT_ACCOUNT,region:process.env.CDK_DEFAULT_REGION||'ap-northeast-1'}});
@@ -33,9 +34,27 @@ const loginDomain=operator.addDomain('LoginDomain',{cognitoDomain:{domainPrefix:
 const loginOrigin=`https://${prefix.valueAsString}.auth.${stack.region}.amazoncognito.com`;
 const client=operator.addClient('BrowserClient',{generateSecret:false,preventUserExistenceErrors:true,accessTokenValidity:cdk.Duration.minutes(30),idTokenValidity:cdk.Duration.minutes(30),refreshTokenValidity:cdk.Duration.days(1),
  oAuth:{flows:{authorizationCodeGrant:true},scopes:[co.OAuthScope.OPENID],callbackUrls:[siteUrl+'/admin/'],logoutUrls:[siteUrl+'/admin/']},supportedIdentityProviders:[co.UserPoolClientIdentityProvider.COGNITO]});
-const requests=new db.Table(stack,'Requests',{partitionKey:{name:'id',type:db.AttributeType.STRING},billingMode:db.BillingMode.PAY_PER_REQUEST,encryption:db.TableEncryption.AWS_MANAGED,
+const requests=new db.Table(stack,'Requests',{partitionKey:{name:'id',type:db.AttributeType.STRING},billingMode:db.BillingMode.PAY_PER_REQUEST,stream:db.StreamViewType.KEYS_ONLY,encryption:db.TableEncryption.AWS_MANAGED,
  pointInTimeRecoverySpecification:{pointInTimeRecoveryEnabled:true,recoveryPeriodInDays:7},deletionProtection:true,removalPolicy:cdk.RemovalPolicy.RETAIN});
 requests.addGlobalSecondaryIndex({indexName:'QueueOrder',partitionKey:{name:'queue',type:db.AttributeType.STRING},sortKey:{name:'orderKey',type:db.AttributeType.STRING},projectionType:db.ProjectionType.ALL});
+// Alerts are fed only by successful new records, without exposing customer payloads to SNS.
+const notificationEmail=new cdk.CfnParameter(stack,'NotificationEmail',{type:'String',default:'',allowedPattern:'^$|^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$',description:'Optional operator mailbox for new intake alerts'});
+const hasNotificationEmail=new cdk.CfnCondition(stack,'EnableEmailSubscription',{expression:cdk.Fn.conditionNot(cdk.Fn.conditionEquals(notificationEmail.valueAsString,''))});
+const alerts=new sns.Topic(stack,'NewRequestAlerts',{displayName:'UGOKUWEB'});
+const subscription=new sns.CfnSubscription(stack,'OperatorEmailSubscription',{topicArn:alerts.topicArn,protocol:'email',endpoint:notificationEmail.valueAsString});
+subscription.cfnOptions.condition=hasNotificationEmail;
+const notifier=new l.Function(stack,'NewRequestNotifier',{
+ runtime:l.Runtime.NODEJS_22_X,architecture:l.Architecture.ARM_64,handler:'index.handler',code:l.Code.fromAsset(path.join(__dirname,'../notifier')),
+ memorySize:128,timeout:cdk.Duration.seconds(10),logGroup:new logs.LogGroup(stack,'NewRequestNotifierLogs',{retention:logs.RetentionDays.ONE_WEEK}),
+ environment:{REQUEST_ALERTS_TOPIC:alerts.topicArn}
+});
+alerts.grantPublish(notifier);
+notifier.addEventSource(new eventSources.DynamoEventSource(requests,{
+ startingPosition:l.StartingPosition.TRIM_HORIZON, batchSize:10, bisectBatchOnError:true,
+ retryAttempts:5, reportBatchItemFailures:true,
+ filters:[l.FilterCriteria.filter({eventName:l.FilterRule.isEqual('INSERT')})]
+}));
+
 const handler=new l.Function(stack,'IntakeHandler',{runtime:l.Runtime.NODEJS_22_X,architecture:l.Architecture.ARM_64,handler:'index.handler',code:l.Code.fromAsset(path.join(__dirname,'../lambda')),memorySize:256,timeout:cdk.Duration.seconds(6),
   logGroup:new logs.LogGroup(stack,'IntakeLogs',{retention:logs.RetentionDays.ONE_WEEK}),environment:{REQUESTS_TABLE:requests.tableName}});
 handler.addToRolePolicy(new iam.PolicyStatement({actions:['dynamodb:PutItem','dynamodb:GetItem'],resources:[requests.tableArn]}));
@@ -49,4 +68,4 @@ service.addRoutes({path:'/requests',methods:[api.HttpMethod.POST],integration});
 service.addRoutes({path:'/admin/requests',methods:[api.HttpMethod.GET],integration,authorizer:jwt,authorizationScopes:['openid']});
 service.addRoutes({path:'/admin/requests/{id}',methods:[api.HttpMethod.PATCH],integration,authorizer:jwt,authorizationScopes:['openid']});
 new s3deploy.BucketDeployment(stack,'PublishFrontend',{sources:[s3deploy.Source.asset(path.join(__dirname,'../web')),s3deploy.Source.jsonData('config.json',{apiBase:service.apiEndpoint,clientId:client.userPoolClientId,authOrigin:loginOrigin})],destinationBucket:web,distribution:site,distributionPaths:['/*'],retainOnDelete:true,prune:false});
-for(const [name,value] of Object.entries({SiteUrl:siteUrl,ApiUrl:service.apiEndpoint,UserPoolId:operator.userPoolId,OperatorGroup:'operators',LoginDomain:loginDomain.domainName}))new cdk.CfnOutput(stack,name,{value});
+for(const [name,value] of Object.entries({SiteUrl:siteUrl,ApiUrl:service.apiEndpoint,UserPoolId:operator.userPoolId,OperatorGroup:'operators',LoginDomain:loginDomain.domainName,RequestAlertsTopicArn:alerts.topicArn}))new cdk.CfnOutput(stack,name,{value});

@@ -30,6 +30,15 @@ try{
  assert.ok(Object.values(bucket.PublicAccessBlockConfiguration).every(v=>v===true));
  assert.equal(by(t,'AWS::CloudFront::OriginAccessControl').length,1);
  assert.equal(by(t,'AWS::DynamoDB::Table')[0].Properties.BillingMode,'PAY_PER_REQUEST');
+ assert.equal(by(t,'AWS::DynamoDB::Table')[0].Properties.StreamSpecification.StreamViewType,'KEYS_ONLY');
+ assert.equal(by(t,'AWS::SNS::Topic').length,1);
+ const sub=by(t,'AWS::SNS::Subscription')[0];
+ assert.equal(sub.Condition,'EnableEmailSubscription');assert.equal(sub.Properties.Protocol,'email');
+ assert.deepEqual(sub.Properties.Endpoint,{Ref:'NotificationEmail'});
+ const notify=by(t,'AWS::Lambda::EventSourceMapping')[0].Properties;
+ assert.equal(notify.StartingPosition,'TRIM_HORIZON');
+ assert.deepEqual(JSON.parse(notify.FilterCriteria.Filters[0].Pattern),{eventName:['INSERT']});
+ assert.deepEqual(notify.FunctionResponseTypes,['ReportBatchItemFailures']);
  const stages=by(t,'AWS::ApiGatewayV2::Stage');
  assert.equal(stages[0].Properties.DefaultRouteSettings.ThrottlingRateLimit,8);
  const p=await synth('UgokuwebIntake',['-c','domain=ugokuweb.com','-c','zoneId=Z000EXAMPLE','-c','certArn=arn:aws:acm:us-east-1:111111111111:certificate/00000000-0000-0000-0000-000000000000']);
