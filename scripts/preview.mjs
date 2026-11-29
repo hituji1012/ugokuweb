@@ -11,7 +11,7 @@ export function memoryStore(){
 }
 export function preview(){
  const handler=createHandler({store:memoryStore()});
- const files={'/':'index.html','/admin/':'admin/index.html','/site.css':'site.css','/pricing.css':'pricing.css','/assets/ugoku-mark.svg':'assets/ugoku-mark.svg','/assets/plan-icons.svg':'assets/plan-icons.svg','/assets/sake-grain.jpg':'assets/sake-grain.jpg','/intake.js':'intake.js','/admin/dashboard.js':'admin/dashboard.js'};
+ const files={'/':'index.html','/admin/':'admin/index.html','/site.css':'site.css','/pricing.css':'pricing.css','/landing.css':'landing.css','/apple-touch-icon.png':'apple-touch-icon.png','/assets/ugoku-mark.svg':'assets/ugoku-mark.svg','/assets/plan-icons.svg':'assets/plan-icons.svg','/assets/sake-grain.jpg':'assets/sake-grain.jpg','/intake.js':'intake.js','/admin/dashboard.js':'admin/dashboard.js'};
  return createServer(async(req,res)=>{
   const u=new URL(req.url,'http://127.0.0.1'), method=req.method;
   if(u.pathname==='/admin'){res.writeHead(302,{location:'/admin/'}).end();return}
@@ -27,7 +27,7 @@ export function preview(){
   }
   const file=files[u.pathname];
   if(!file||method!=='GET'){res.writeHead(404).end();return}
-  const type=file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.jpg')?'image/jpeg':file.endsWith('.svg')?'image/svg+xml':'text/javascript';
+  const type=file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':file.endsWith('.jpg')?'image/jpeg':file.endsWith('.svg')?'image/svg+xml':'text/javascript';
   try{res.writeHead(200,{'content-type':type,'cache-control':'no-store'}).end(await readFile(new URL('../web/'+file,import.meta.url)))}catch{res.end()}
  });
 }
