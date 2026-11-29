@@ -1,10 +1,68 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="スクロールで素材が動く、体験型ウェブサイトの制作相談。"><title>UGOKUWEB｜体験型ウェブ制作</title><link rel="stylesheet" href="/site.css"><script src="/intake.js" type="module"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="スクロールで素材が動く、体験型ウェブサイトの制作相談。"><title>UGOKUWEB｜体験型ウェブ制作</title><link rel="icon" href="/assets/ugoku-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/pricing.css"><script src="/intake.js" type="module"></script></head>
 <body>
-<header class="mast"><a class="brand" href="/">UGOKU<span>WEB</span><i aria-hidden="true"></i></a><a href="#request">制作を相談する <span aria-hidden="true">↘</span></a></header>
+<header class="mast"><a class="brand" href="/"><img class="brand-mark" src="/assets/ugoku-mark.svg" width="29" height="29" alt="">UGOKU<span>WEB</span></a><nav class="main-nav" aria-label="ページ内ナビゲーション"><a href="#pricing">料金</a><a href="#request">制作を相談</a></nav></header>
 <main>
-<section class="hero"><div class="intro"><span class="kicker">スクロールで、体験をつくる。</span><h1>伝えたいことを、<br><em>動くウェブに。</em></h1><p>素材が動き、形が変わり、ひとつの物語になる。商品やお店、ものづくりの工程を、スクロールで追えるウェブにします。</p><a class="button" href="#request">制作を相談する <span aria-hidden="true">↓</span></a></div>
+<section class="hero"><div class="intro"><span class="kicker">スクロールで、体験をつくる。</span><h1>伝えたいことを、<br><em>動くウェブに。</em></h1><p>素材が動き、形が変わり、ひとつの物語になる。商品やお店、ものづくりの工程を、スクロールで追えるウェブにします。</p><div class="hero-actions"><a class="button" href="#request">制作を相談する</a><a class="hero-pricing" href="#pricing">料金を見る</a></div></div>
 <div class="sample"><div class="sample-copy"><span>制作例 / 日本酒の工程</span><strong>一粒、一滴。</strong><a href="https://sample01.ugokuweb.com/">作品を見る ↗</a></div></div></section>
+<section class="pricing" id="pricing" aria-labelledby="pricing-title">
+  <div class="price-wrap">
+    <div class="price-heading">
+      <div>
+        <p class="price-kicker">UGOKUWEB / PLANS</p>
+        <h2 id="pricing-title">制作プランと料金</h2>
+      </div>
+      <p class="price-lead">短い演出から、商品の物語をたどる一ページまで。見せたい場面に合わせて選べます。</p>
+    </div>
+    <div class="plan-grid">
+      <article class="plan" aria-labelledby="mini-title">
+        <div class="plan-top"><svg aria-hidden="true" focusable="false"><use href="/assets/plan-icons.svg#mini"/></svg><span>MINI</span></div>
+        <h3 id="mini-title">短編</h3>
+        <p class="plan-intro">まず、一つの見せ場を動かす。</p>
+        <p class="plan-amount"><strong>107,800<span>円</span></strong><small>税込</small></p>
+        <p class="plan-base">税別 98,000円</p>
+        <dl class="plan-facts">
+          <div><dt>構成</dt><dd>1ページ・1〜2章</dd></div>
+          <div><dt>演出・素材</dt><dd>お手持ちの素材と既存の演出型を活用</dd></div>
+          <div><dt>修正</dt><dd>構成確認後1回</dd></div>
+        </dl>
+      </article>
+      <article class="plan plan-standard" aria-labelledby="standard-title">
+        <div class="plan-top"><svg aria-hidden="true" focusable="false"><use href="/assets/plan-icons.svg#story"/></svg><span>STANDARD</span><span class="plan-tag">おすすめ</span></div>
+        <h3 id="standard-title">標準</h3>
+        <p class="plan-intro">商品や工程を、一つの物語に。</p>
+        <p class="plan-amount"><strong>217,800<span>円</span></strong><small>税込</small></p>
+        <p class="plan-base">税別 198,000円</p>
+        <dl class="plan-facts">
+          <div><dt>構成</dt><dd>1ページ・4〜6章</dd></div>
+          <div><dt>演出・素材</dt><dd>支給素材を調整、実写風の制作素材最大3点</dd></div>
+          <div><dt>修正</dt><dd>2回</dd></div>
+        </dl>
+        <p class="plan-detail">スマホ・PC対応／既存ECなどへの導線1本</p>
+      </article>
+      <article class="plan" aria-labelledby="custom-title">
+        <div class="plan-top"><svg aria-hidden="true" focusable="false"><use href="/assets/plan-icons.svg#custom"/></svg><span>CUSTOM</span></div>
+        <h3 id="custom-title">独自演出</h3>
+        <p class="plan-intro">専用素材で、動きから作り込む。</p>
+        <p class="plan-amount"><strong>363,000<span>円〜</span></strong><small>税込</small></p>
+        <p class="plan-base">税別 330,000円〜</p>
+        <dl class="plan-facts">
+          <div><dt>構成</dt><dd>内容に合わせて個別設計</dd></div>
+          <div><dt>演出・素材</dt><dd>複雑な連続変形、多数の専用素材、多言語連携など</dd></div>
+          <div><dt>修正</dt><dd>個別見積もりでご案内</dd></div>
+        </dl>
+      </article>
+    </div>
+    <div class="plan-operation" aria-labelledby="operation-title">
+      <div>
+        <h3 id="operation-title">公開・維持管理</h3>
+        <p>ugokuweb.comのサブドメイン、HTTPSでの配信、公開版の保管と定期の表示確認。<br>公開翌月から。文言変更などの追加作業は別途ご相談ください。</p>
+      </div>
+      <p><strong>月額 3,630円 <small>税込</small></strong><small>税別 3,300円</small></p>
+    </div>
+    <div class="plan-next"><p>表示は制作費の目安です。撮影・取材記事・翻訳確認・独自ドメインなどは別途お見積もりします。</p><a class="button" href="#request">制作内容を相談する</a></div>
+  </div>
+</section>
 <section class="section" id="request"><div class="section-lead"><span class="kicker">制作のご相談</span><h2>まず、何を<br>伝えたいですか。</h2><p>仕様が決まっていなくても大丈夫です。内容を拝見してから、制作の進め方をご相談します。</p></div>
 <form id="form"><div class="fields"><label><span>お名前 <small>必須</small></span><input name="name" autocomplete="name" required maxlength="70"></label><label>会社・店舗名<input name="organization" autocomplete="organization" maxlength="100"></label></div>
 <label><span>返信先メール <small>必須</small></span><input name="email" type="email" autocomplete="email" required maxlength="180"></label>

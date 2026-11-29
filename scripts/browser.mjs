@@ -9,6 +9,35 @@ await mkdir('screenshots',{recursive:true});
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const assertPricing=async(width,columns)=>{
+  await page.setViewportSize({width,height:900});
+  await page.goto(base+'/');
+  await page.getByRole('heading',{name:'制作プランと料金'}).waitFor();
+  const a=await page.evaluate(()=>{
+   const panel=document.querySelector('.plan-grid');
+   return {width:document.documentElement.scrollWidth,columns:getComputedStyle(panel).gridTemplateColumns.split(' ').length,
+    names:[...panel.querySelectorAll('h3')].map(e=>e.textContent.trim()),
+    prices:[...panel.querySelectorAll('.plan-amount strong')].map(e=>e.textContent.trim()),
+    links:[...document.querySelectorAll('.main-nav a')].map(a=>a.hash),
+    mark:document.querySelector('.brand-mark').naturalWidth};
+  });
+  assert.equal(a.width,width);assert.equal(a.columns,columns);assert.ok(a.mark>0);
+  assert.deepEqual(a.names,['短編','標準','独自演出']);
+  assert.deepEqual(a.prices,['107,800円','217,800円','363,000円〜']);
+  assert.deepEqual(a.links,['#pricing','#request']);
+  assert.equal(await page.getByText('月額 3,630円').count(),1);
+  const icons=await page.request.get(base+'/assets/plan-icons.svg');assert.equal(icons.status(),200);
+  assert.match(icons.headers()['content-type'],/image\/svg\+xml/);
+  await page.getByRole('navigation',{name:'ページ内ナビゲーション'}).getByText('料金').click();
+  await page.waitForURL('**/#pricing');
+ };
+ await assertPricing(320,1);
+ await assertPricing(390,1);
+ await page.locator('#pricing').screenshot({path:'screenshots/pricing-mobile.png'});
+ await assertPricing(820,3);
+ await assertPricing(1440,3);
+ await page.locator('#pricing').screenshot({path:'screenshots/pricing-desktop.png'});
+ await page.setViewportSize({width:390,height:844});
  await page.goto(base+'/');await page.getByRole('heading',{level:1}).waitFor();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390);
  await page.screenshot({path:'screenshots/receipt-mobile.png',fullPage:true});

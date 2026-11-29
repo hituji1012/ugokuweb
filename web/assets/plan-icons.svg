@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="mini" viewBox="0 0 36 36">
+    <rect x="9.5" y="9.5" width="17" height="17" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.55"/>
+    <path d="M16 14.2l6 3.8-6 3.8z" fill="currentColor"/>
+  </symbol>
+  <symbol id="story" viewBox="0 0 36 36">
+    <path d="M7 14l11-6 11 6-11 6z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+    <path d="M7 19l11 6 11-6M7 24l11 6 11-6" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="custom" viewBox="0 0 36 36">
+    <path d="M18 6l12 12-12 12L6 18z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M18 12.5v11M12.5 18h11" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+    <circle cx="18" cy="18" r="1.65" fill="currentColor"/>
+  </symbol>
+</svg>
