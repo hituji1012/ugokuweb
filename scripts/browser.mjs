@@ -48,7 +48,9 @@ try{
  assert.equal(await page.getByLabel('希望サブドメイン').count(),0);
  assert.equal(await page.locator('#opening-demo a,#opening-demo button,#opening-demo video').count(),0);
  assert.equal(await page.getByRole('link',{name:'日本酒のデモを見る'}).getAttribute('href'),'https://sample01.ugokuweb.com/');
- assert.equal(await page.locator('.work').nth(1).getByRole('link').count(),0);
+ assert.equal(await page.getByRole('link',{name:'カクテルのデモを見る'}).getAttribute('href'),'https://sample02.ugokuweb.com/');
+ assert.equal(await page.locator('.work').nth(1).getByText('制作途中',{exact:true}).count(),1);
+ assert.equal(await page.getByRole('link',{name:'運営ログイン'}).count(),0);
  assert.equal(await page.locator('#process li').count(),4);
  await page.locator('#faq summary').nth(1).click();
  await page.getByText(/公開の翌月から月額3,630円/).waitFor();

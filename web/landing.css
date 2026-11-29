@@ -21,7 +21,7 @@
 .work h3{margin:.4rem 0;font-size:clamp(1.25rem,3vw,1.9rem);letter-spacing:-.04em}
 .work-copy>p:not(.work-index),.process-list p,.faq p{color:var(--muted);line-height:1.7}
 .work-copy a{display:inline-flex;align-items:center;min-height:44px;gap:.5rem;color:var(--violet);font-size:.92rem;font-weight:700}
-.work-status{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);font-size:.84rem}
+.work-status{display:inline-block;margin-inline-start:.7rem;padding:.2rem .5rem;border:1px solid var(--line);border-radius:3px;color:var(--muted);font-size:.77rem}
 .process-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;padding:0;margin:0;gap:clamp(14px,3vw,28px)}
 .process-list li{border-top:2px solid #aa9ad5;padding:1rem 0}
 .process-list span{color:var(--violet);font-weight:760;font-variant-numeric:tabular-nums}
