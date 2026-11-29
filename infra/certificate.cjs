@@ -1,0 +1,10 @@
+const cdk=require('aws-cdk-lib');
+const app=new cdk.App();
+const domain=app.node.tryGetContext('domain');
+const zoneId=app.node.tryGetContext('zoneId');
+if(domain!=='ugokuweb.com'||!/^Z[A-Z0-9]+$/.test(zoneId??''))throw Error('Pass domain=ugokuweb.com and the existing public zoneId');
+const stack=new cdk.Stack(app,'UgokuwebCertificate',{synthesizer:new cdk.BootstraplessSynthesizer(),env:{account:process.env.CDK_DEFAULT_ACCOUNT,region:'us-east-1'}});
+const zone=cdk.aws_route53.HostedZone.fromHostedZoneAttributes(stack,'ExistingZone',{hostedZoneId:zoneId,zoneName:domain});
+const cert=new cdk.aws_certificatemanager.Certificate(stack,'SiteCertificate',{domainName:domain,validation:cdk.aws_certificatemanager.CertificateValidation.fromDns(zone)});
+cert.applyRemovalPolicy(cdk.RemovalPolicy.RETAIN);
+new cdk.CfnOutput(stack,'CertificateArn',{value:cert.certificateArn});
