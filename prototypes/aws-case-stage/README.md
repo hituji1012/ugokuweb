@@ -24,3 +24,8 @@
 ## 確認
 
 このディレクトリで `node --check index.cjs`、`node test-themes.cjs`、`node template.cjs`。`template.json` は生成物で、検証用送信先・送信元はデプロイ時にパラメータで設定する。承認前の検証テンプレートの比較は本番公開と別。
+
+## メニューテンプレート 1.3
+- 業態の選択は制作確認用の枠、料理のカテゴリ選択はメニュー本体の上部。店内側は横にスワイプでき、押したカテゴリのページだけが見える。
+- 定番を税込表示の価格一覧にし、見本イラストがある品はパネルにする。イラストのない品に他の料理の絵を流用しない。見本価格は架空で、市場平均ではない。
+- 参考（分類・見せ方のみ）：[や台ずし](https://www.yataizushi.jp/menu/)、[鳥貴族](https://torikizoku.co.jp/menu/)、[牛角](https://www.gyukaku.ne.jp/menu/menu-niku.php)、[磯丸水産](https://isomaru.jp/)、[餃子の王将・北陸ほか](https://www.ohsho.co.jp/menu/west/)、[サイゼリヤ](https://www.saizeriya.co.jp/menu-popular/)。

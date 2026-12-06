@@ -149,22 +149,32 @@ function websiteProof(list,d){
  add('span',demo?'テンプレート見本・架空の品名と価格':'公開前の確認用',top);
  const back=add('a','案件ページに戻る',top);back.href=location.pathname;
  if(c==='web'){add('h1','ウェブサイト');add('p','公開前の見本は準備中です。');return;}
- const menu=add('nav','');menu.className='osh-switch';menu.setAttribute('aria-label','テンプレートを比較');
+ const tools=add('div','');tools.className='osh-template-tools';
+ add('strong','制作確認用｜業態テンプレート',tools);
+ add('p','店の種類を切り替えて見比べる。本番のおしながきには表示されません。',tools);
+ const menu=add('nav','',tools);menu.className='osh-switch';menu.setAttribute('aria-label','業態テンプレートの切り替え');
  const switcher=(text,href,current)=>{const a=add('a',text,menu);a.href=href;if(current)a.setAttribute('aria-current','page');};
  switcher('提出内容','?preview=1',!demo);
  Object.entries(themeData).forEach(([k,t])=>switcher(t.name,'?preview=1&sample='+k,demo&&id===k));
+ const reveal=(rail,active)=>{if(!active)return;const r=rail.getBoundingClientRect(),b=active.getBoundingClientRect();if(b.right>r.right)rail.scrollLeft+=b.right-r.right+5;else if(b.left<r.left)rail.scrollLeft-=r.left-b.left+5;};
+ requestAnimationFrame(()=>reveal(menu,menu.querySelector('[aria-current]')));
  const shell=add('div','');shell.className='osh-shell theme-'+id+(demo?' osh-catalog':'');
- const hero=add('div','',shell);hero.className='osh-hero';
- const mark=add('span',theme.name.slice(0,1),hero);mark.className='osh-mark';mark.setAttribute('aria-hidden','true');
+ const hero=add('header','',shell);hero.className=demo?'osh-menu-head':'osh-hero';
  add('p',demo?theme.shop:d.siteName||'お店のメニュー',hero);
- add('h1',demo?theme.title:'おしながき',hero);
- if(demo){
-  add('p',theme.intro,hero).className='osh-intro';
-  if(Object.hasOwn(themeArt,id)){const art=add('figure','',hero);art.className='osh-hero-art';art.setAttribute('aria-hidden','true');art.innerHTML=themeArt[id];}
- }
+ add('h1',demo?'メニュー':'おしながき',hero);
  const groups=demo?theme.groups.map(([title,items])=>[title,items.map(([name,price,description])=>({name,price,description}))]):[['掲載予定の料理',d.items]];
- const nav=add('nav','',shell);nav.className='osh-jumps';nav.setAttribute('aria-label','料理の種類');
- groups.forEach(([title],i)=>{const a=add('a',title,nav);a.href='#menu-group-'+i;});
+ const tabs=[],panels=[];
+ let pages;
+ if(demo){
+  const controls=add('div','',shell);controls.className='osh-menu-tabs';
+  add('strong','店内メニュー',controls).className='osh-menu-label';
+  add('p','横にスライドして料理の種類を選ぶ',controls).className='osh-menu-hint';
+  pages=add('div','',controls);pages.className='osh-pages';pages.setAttribute('role','tablist');pages.setAttribute('aria-label','店内メニューの切り替え');
+ }
+ const select=(i,focus=false)=>tabs.forEach((tab,j)=>{
+  tab.setAttribute('aria-selected',String(j===i));tab.tabIndex=j===i?0:-1;panels[j].hidden=j!==i;
+  if(j===i){if(focus)tab.focus({preventScroll:true});reveal(pages,tab);}
+ });
  const chapters=add('div','',shell);chapters.className='osh-chapters';
  let detail;
  if(demo){
@@ -180,8 +190,20 @@ function websiteProof(list,d){
  }
  groups.forEach(([title,items],i)=>{
   const group=add('div','',chapters);group.className='osh-chapter';group.id='menu-group-'+i;
-  add('h2',title,group);const dishes=add('div','',group);if(demo)dishes.className='osh-dish-grid';
+  add('h2',title,group);const dishes=add('div','',group);
+  let rows;
+  if(demo){
+   group.setAttribute('role','tabpanel');group.setAttribute('aria-labelledby','menu-tab-'+i);group.tabIndex=0;panels.push(group);
+   const tab=add('button',title,pages);tab.type='button';tab.id='menu-tab-'+i;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',group.id);tabs.push(tab);
+   tab.onclick=()=>select(i);
+   tab.onkeydown=e=>{const next={ArrowLeft:(i+groups.length-1)%groups.length,ArrowRight:(i+1)%groups.length,Home:0,End:groups.length-1}[e.key];if(next!==undefined){e.preventDefault();select(next,true);}};
+   dishes.className='osh-dish-grid';
+  }
   for(const x of items){
+   if(demo&&!Object.hasOwn(demoCardArt[id],x.name)){
+    if(!rows){rows=add('ul','',group);rows.className='osh-price-list';}
+    const row=add('li','',rows);add('span',x.name,row);add('b',priceText(String(x.price)),row);continue;
+   }
    if(demo){
     const card=add('button','',dishes);card.type='button';card.className='osh-card';card.setAttribute('aria-haspopup','dialog');
     const visual=add('span','',card);visual.className='osh-card-art';visual.setAttribute('aria-hidden','true');
@@ -198,7 +220,8 @@ function websiteProof(list,d){
   }
   if(!items.length)add('p','料理を提出すると、ここに写真・品名・価格が表示されます。',dishes);
  });
- add('p',demo?theme.layout+'。店名・品名・金額は比較用の見本です。':'見本のため、提出済みの品だけ表示しています。',shell).className='osh-foot';
+ if(demo)select(0);
+ add('p',demo?'価格は税込の表示例です。店名・品名・価格は架空です。':'見本のため、提出済みの品だけ表示しています。',shell).className='osh-foot';
 }
 function receipt(sec,x,k){
  const add=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;sec.append(n);return n;};
@@ -231,6 +254,7 @@ async function show(quiet=false){
  }
  const panel=make('section','');make('h2','公開予定のウェブページ',panel);
  const a=make('a','公開前の見本を開く',panel);a.href='?preview=1';a.className='proof-link';
+ if(isMenu){const templates=make('a','6業態のメニューテンプレートを比較',panel);templates.href='?preview=1&sample=sushi';templates.className='proof-link';}
  make('p','料理ごとの確認動画は、下の各料理欄から再生できます。',panel).className='sub';
  if(isMenu){
   sharedMenu(list,d);

@@ -105,4 +105,52 @@ const css = String.raw`
 @media(max-width:350px){.osh-catalog .osh-chapter>.osh-dish-grid{grid-template-columns:1fr}.osh-catalog.theme-kushi .osh-chapter:first-child .osh-card,.osh-catalog.theme-yakiniku .osh-chapter:first-child .osh-card{display:flex}}
 `;
 
-module.exports={version:'1.2.0',themes,css,art:require('./theme-illustrations.cjs'),cardArt:require('./dish-illustrations.cjs')(themes)};
+const menuCss=String.raw`
+.osh-top{gap:.35rem 1rem;flex-wrap:wrap}
+.osh-template-tools{background:#eef1f4;border:1px solid #d7dce1;border-radius:10px;padding:.7rem .8rem;margin:0 0 1rem;min-width:0}
+.osh-template-tools strong,.osh-menu-label{font-size:.84rem;font-weight:700;display:block;margin:0}
+.osh-template-tools p,.osh-menu-hint{font-size:.76rem;color:#4e5a5c;margin:.2rem 0 .45rem}
+.osh-switch,.osh-pages{display:flex;overflow-x:auto;flex-wrap:nowrap;gap:.42rem;margin:0;padding:.15rem .16rem .42rem;min-width:0;scroll-padding-inline:.16rem;scrollbar-width:thin;overscroll-behavior-inline:contain}
+.osh-switch a,.osh-pages button{flex:none;white-space:nowrap;min-height:44px}
+.osh-switch a:focus-visible,.osh-pages button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.osh-template-tools .osh-switch a{border-radius:6px;background:#fff;color:#263848}
+.osh-catalog.osh-shell{background:#fffdf9;padding:clamp(.85rem,3vw,1.7rem);--line:#ded8ce;--card:#fffdf9;border-radius:10px;color:#211c19}
+.osh-catalog .osh-menu-head{display:flex;align-items:baseline;justify-content:space-between;gap:.35rem 1rem;flex-wrap:wrap;padding:0 0 .72rem;border-bottom:2px solid var(--menu-color)}
+.osh-catalog .osh-menu-head p{margin:0;font-size:.88rem}
+.osh-catalog .osh-menu-head h1{font-size:clamp(1.5rem,5vw,2.2rem);margin:0;line-height:1.25}
+.osh-menu-tabs{margin:.8rem 0 .65rem;min-width:0}
+.osh-pages button{font:inherit;font-size:.88rem;color:#241e19;background:#fff;border:1px solid #c6bbae;border-radius:7px;padding:.48rem .77rem}
+.osh-pages button[aria-selected=true]{background:var(--menu-color);border-color:var(--menu-color);color:#fff;font-weight:700}
+.osh-catalog .osh-chapters{display:block}
+.osh-catalog .osh-chapter[hidden]{display:none}
+.osh-catalog .osh-chapter{display:block;border:0;padding:0}
+.osh-catalog .osh-chapter h2{display:block;margin:.6rem 0 .4rem;padding:.45rem 0;border:0;border-bottom:1px solid var(--line);color:var(--menu-color);font:700 1.13rem system-ui,sans-serif}
+.osh-catalog .osh-chapter h2::before,.osh-catalog .osh-chapter h2::after{display:none}
+.osh-catalog .osh-chapter>.osh-dish-grid,.osh-catalog.theme-kushi .osh-chapter:first-child .osh-dish-grid,.osh-catalog.theme-yakiniku .osh-chapter:first-child .osh-dish-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.62rem}
+.osh-catalog .osh-chapter .osh-card{display:flex;border-color:#ded8ce}
+.osh-catalog .osh-chapter .osh-card-copy{align-content:start;color:#241e19}
+.osh-catalog .osh-card-bottom span{color:var(--menu-color)}
+.osh-catalog .osh-chapter .osh-price-list{display:block;margin:.5rem 0 0;padding:0;list-style:none}
+.osh-price-list li{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding:.53rem .2rem;border-bottom:1px solid var(--line);font-size:.94rem}
+.osh-price-list b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.osh-catalog .osh-dish-dialog{color:#241e19}
+.osh-catalog .osh-foot{font-size:.78rem;color:#4f4941}
+.theme-sushi{--menu-color:#33584d}.theme-kushi{--menu-color:#793826}.theme-yakiniku{--menu-color:#75382e}.theme-izakaya{--menu-color:#215766}.theme-chinese{--menu-color:#8b302a}.theme-italian{--menu-color:#405e37}
+@media(max-width:350px){.osh-catalog .osh-chapter>.osh-dish-grid,.osh-catalog.theme-kushi .osh-chapter:first-child .osh-dish-grid,.osh-catalog.theme-yakiniku .osh-chapter:first-child .osh-dish-grid{grid-template-columns:1fr}}
+`;
+const extras={"sushi":{"握り":[["まぐろ赤身",300],["サーモン",280],["真鯛",330],["いか",250],["玉子",180]],"軍艦":[["いくら",430],["ねぎとろ",290],["かにみそ",320]],"巻物":[["かっぱ巻",300],["納豆巻",320]],"盛り合わせ":[["にぎり八貫",1800],["まぐろ三貫",950]],"一品・汁物":[["茶碗蒸し",450],["刺身三種盛り",1280]],"飲み物":[["生ビール",580],["日本酒 一合",750],["ウーロン茶",320]]},"kushi":{"串焼き":[["もも",240],["皮",220],["ぼんじり",250],["せせり",260],["ハツ",240],["レバー",240]],"野菜串":[["長ねぎ",220],["うずら",250]],"一品・揚げ物":[["塩だれキャベツ",380],["枝豆",360],["鶏の唐揚げ",580]],"ご飯・締め":[["焼きおにぎり",380],["鶏そぼろ丼",620],["鶏スープ",380]],"飲み物":[["生ビール",580],["ハイボール",480],["レモンサワー",480],["ジンジャーエール",320]]},"yakiniku":{"タン・塩焼き":[["牛タン塩",1180],["ねぎ塩タン",1280],["豚トロ",680],["厚切りタン",1680]],"カルビ・赤身":[["ロース",980],["中落ちカルビ",980]],"ホルモン":[["上ミノ",880],["牛ホルモン",780],["レバー",680]],"一品・野菜":[["白菜キムチ",420],["ナムル盛り合わせ",620],["チョレギサラダ",650]],"ご飯・麺":[["石焼きビビンバ",980],["ユッケジャンスープ",780],["ライス",300]],"飲み物":[["生ビール",580],["ハイボール",480],["ウーロン茶",320]]},"izakaya":{"すぐ出る肴":[["枝豆",390],["冷ややっこ",420],["漬物盛り合わせ",520]],"刺身":[["まぐろの刺身",780],["しめさば",680]],"焼き物・煮物":[["焼きししゃも",550],["牛すじ煮込み",680]],"揚げ物":[["鶏の唐揚げ",620],["ポテトフライ",480],["たこの唐揚げ",650]],"ご飯・締め":[["梅茶漬け",520],["焼きそば",680]],"飲み物":[["生ビール",580],["ハイボール",480],["梅酒",550],["ソフトドリンク",320]]},"chinese":{"点心・揚げ物":[["小籠包 四個",680],["春巻 二本",480],["鶏の唐揚げ",680]],"一品料理":[["海老のチリソース",1180],["回鍋肉",950],["青椒肉絲",980],["八宝菜",950]],"麺":[["担々麺",950],["醤油ラーメン",750],["五目あんかけ焼きそば",980]],"ご飯":[["天津飯",820],["麻婆丼",860]],"デザート・飲み物":[["杏仁豆腐",420],["ごま団子 二個",380],["紹興酒 グラス",520],["ジャスミン茶",350]]},"italian":{"前菜・サラダ":[["カプレーゼ",780],["グリーンサラダ",650]],"パスタ":[["ボロネーゼ",1280],["ペペロンチーノ",1080],["カルボナーラ",1380]],"ピッツァ":[["マルゲリータ",1280],["クアトロフォルマッジ",1480],["きのことベーコンのピッツァ",1380]],"メイン":[["鶏もも肉のグリル",1580],["白身魚のアクアパッツァ",1780]],"デザート":[["パンナコッタ",560],["バニラジェラート",480]],"飲み物":[["グラスワイン 赤・白",580],["スパークリングワイン",720],["エスプレッソ",380],["オレンジジュース",420]]}};
+const names={"sushi":{"汁物":"一品・汁物"},"kushi":{"まずは炭火の盛り合わせ":"盛り合わせ","串を一本から":"串焼き"},"yakiniku":{"看板の一皿":"盛り合わせ","肉を選ぶ":"カルビ・赤身","締め":"ご飯・麺"},"izakaya":{"まずの肴":"すぐ出る肴","温かい一品":"焼き物・煮物","締め":"ご飯・締め"},"chinese":{"点心":"点心・揚げ物","大皿料理":"一品料理","麺・飯":"ご飯"},"italian":{"前菜":"前菜・サラダ","ドルチェ":"デザート"}};
+const order={"sushi":["握り","軍艦","巻物","盛り合わせ","一品・汁物","飲み物"],"kushi":["盛り合わせ","串焼き","野菜串","一品・揚げ物","ご飯・締め","飲み物"],"yakiniku":["盛り合わせ","タン・塩焼き","カルビ・赤身","ホルモン","一品・野菜","ご飯・麺","飲み物"],"izakaya":["すぐ出る肴","刺身","焼き物・煮物","揚げ物","ご飯・締め","飲み物"],"chinese":["点心・揚げ物","一品料理","麺","ご飯","デザート・飲み物"],"italian":["前菜・サラダ","パスタ","ピッツァ","メイン","デザート","飲み物"]};
+const cardArt=require('./dish-illustrations.cjs')(themes);
+for(const [id,t] of Object.entries(themes)){
+ const groups=new Map(t.groups.map(([name,dishes])=>[names[id][name]||name,dishes]));
+ function move(from,to,name){
+  const rows=groups.get(from);const i=rows.findIndex(r=>r[0]===name);
+  if(i>=0)groups.set(to,[...(groups.get(to)||[]),...rows.splice(i,1)]);
+ }
+ if(id==='izakaya')move('すぐ出る肴','刺身','お造り三点');
+ if(id==='chinese')move('ご飯','麺','葱そば');
+ if(id==='yakiniku')move('カルビ・赤身','タン・塩焼き','厚切りタン');
+ t.groups=order[id].map(name=>[name,[...(groups.get(name)||[]),...(extras[id][name]||[]).filter(row=>!(groups.get(name)||[]).some(r=>r[0]===row[0]))]]);
+}
+module.exports={version:'1.3.0',themes,css:css+menuCss,art:require('./theme-illustrations.cjs'),cardArt};

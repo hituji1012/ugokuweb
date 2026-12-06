@@ -5,11 +5,13 @@ assert.deepEqual(Object.values(bank.themes).map(t=>t.name),['鮨','串','焼肉'
 assert.equal(new Set(Object.values(bank.themes).map(t=>t.layout)).size,6);
 for(const [id,t] of Object.entries(bank.themes)){
  assert.match(bank.css,new RegExp('\\.theme-'+id));
- assert.ok(t.groups.length>=3);
+ assert.ok(t.groups.length>=5);
+ assert.ok(t.groups.flatMap(([,rows])=>rows).length>=20);
+ assert.equal(new Set(t.groups.map(([name])=>name)).size,t.groups.length);
  assert.match(bank.art[id],/^<svg/);
- assert.deepEqual(Object.keys(bank.cardArt[id]),t.groups.flatMap(([,d])=>d.map(([name])=>name)));
+ assert.ok(Object.keys(bank.cardArt[id]).every(name=>t.groups.some(([,d])=>d.some(r=>r[0]===name))));
  assert.ok(Object.values(bank.cardArt[id]).every(svg=>/^<svg/.test(svg)));
- assert.ok(t.groups.every(([name,rows])=>name&&rows.every(r=>r[0]&&Number.isInteger(r[1])&&r[2])));
+ assert.ok(t.groups.every(([name,rows])=>name&&rows.every(r=>r[0]&&Number.isInteger(r[1]))));
 }
 const context={exports:{},require:id=>id==='node:crypto'?require(id):id==='./themes.cjs'?bank:new Proxy({},{get:()=>class{}})};
 vm.runInNewContext(fs.readFileSync(resolve(__dirname,'index.cjs'),'utf8'),context);
@@ -24,10 +26,17 @@ vm.runInNewContext(fs.readFileSync(resolve(__dirname,'index.cjs'),'utf8'),contex
   const q=new URLSearchParams(location.search), s=q.get('sample'), proof=q.get('preview'), el=document.querySelector('#work');
   let pass=false;
   if(proof&&s){
-   pass=Boolean(el.querySelector('.theme-'+s+' .osh-hero-art svg')&&el.querySelector('.theme-'+s+' .osh-chapter')&&el.querySelectorAll('.osh-switch a').length===7&&el.querySelector('.osh-switch [aria-current=page]')?.getAttribute('href')?.includes(s)&&el.textContent.includes('架空')&&!el.textContent.includes('提出された料理')&&!el.querySelector('img[src*="/photo/"]'));
+   pass=Boolean(el.querySelector('.theme-'+s+' .osh-menu-head')&&el.querySelector('.theme-'+s+' .osh-chapter')&&el.querySelectorAll('.osh-switch a').length===7&&el.querySelector('.osh-switch [aria-current=page]')?.getAttribute('href')?.includes(s)&&el.textContent.includes('架空')&&!el.textContent.includes('提出された料理')&&!el.querySelector('img[src*="/photo/"]'));
    const cards=[...el.querySelectorAll('.osh-card')],d=el.querySelector('.osh-dish-dialog');
    pass=pass&&cards.length>=5&&cards.every(c=>c.querySelector('svg')&&c.getAttribute('aria-haspopup')==='dialog');
-   const first=cards[0];
+   const tabs=[...el.querySelectorAll('.osh-pages [role=tab]')],panels=[...el.querySelectorAll('[role=tabpanel]')];
+   pass=pass&&tabs.length>=5&&panels.filter(p=>!p.hidden).length===1&&!panels[0].hidden;
+   tabs.at(-1).click();
+   pass=pass&&!panels.at(-1).hidden&&panels[0].hidden&&tabs.at(-1).getAttribute('aria-selected')==='true';
+   tabs.at(-1).dispatchEvent(new KeyboardEvent('keydown',{key:'Home'}));
+   pass=pass&&!panels[0].hidden&&document.activeElement===tabs[0];
+   const first=cards[0], panel=first?.closest('[role=tabpanel]');
+   tabs.find(t=>t.getAttribute('aria-controls')===panel?.id)?.click();
    first?.click();pass=pass&&d.open&&d.querySelector('h2')?.textContent===first.querySelector('strong')?.textContent&&Boolean(d.querySelector('svg'));
    d.querySelector('button').click();pass=pass&&!d.open;
   }
