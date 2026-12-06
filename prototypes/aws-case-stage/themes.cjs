@@ -87,6 +87,22 @@ const css = String.raw`
 .theme-italian .osh-chapter{grid-template-columns:minmax(6em,1fr) 3fr;border-top:1px solid var(--line);padding-top:.55em}
 .theme-italian .osh-dish{border-bottom:1px dotted var(--line);background:transparent}
 @media(max-width:460px){.theme-italian .osh-chapter{grid-template-columns:1fr}.osh-shell .osh-hero h1{font-size:2.15rem}.osh-switch a{padding-inline:.55rem}.osh-shell .osh-row{gap:.5rem}}
+.osh-catalog .osh-chapter{display:block}.osh-catalog .osh-chapter h2{margin-bottom:.48em}
+.osh-catalog .osh-chapter>.osh-dish-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.osh-catalog.theme-kushi .osh-chapter:first-child .osh-dish-grid,.osh-catalog.theme-yakiniku .osh-chapter:first-child .osh-dish-grid{grid-template-columns:1fr}
+.osh-card{padding:0;text-align:left;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);color:var(--ink);display:flex;flex-direction:column;min-width:0;min-height:44px;line-height:1.45}
+.osh-card:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.osh-card-art,.osh-card-art svg{width:100%;display:block;aspect-ratio:5/3}
+.osh-card-copy{padding:.6rem .66rem;display:grid;gap:.3rem;flex:1;align-content:start}
+.osh-card-copy strong{font-size:.93rem;overflow-wrap:anywhere}
+.osh-card-bottom{display:flex;gap:.2rem;justify-content:space-between;align-items:center;margin-top:auto;flex-wrap:wrap}
+.osh-card-bottom b{white-space:nowrap;font-size:.9rem}.osh-card-bottom span{font-size:.74rem;color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
+.osh-catalog.theme-kushi .osh-chapter:first-child .osh-card,.osh-catalog.theme-yakiniku .osh-chapter:first-child .osh-card{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.osh-catalog.theme-kushi .osh-chapter:first-child .osh-card-copy,.osh-catalog.theme-yakiniku .osh-chapter:first-child .osh-card-copy{align-content:center}
+.osh-dish-dialog{width:min(29rem,calc(100% - 2rem));max-width:none;border:1px solid var(--line);border-radius:10px;box-sizing:border-box;padding:1rem;color:var(--ink);background:var(--card)}
+.osh-dish-dialog::backdrop{background:rgba(16,20,18,.65)}.osh-dish-dialog h2{margin:.65em 0 .15em}.osh-dish-dialog p{margin:.38em 0 .7em}
+.osh-dish-close{display:block;margin:0 0 .7em auto;background:transparent;color:var(--ink);border:1px solid var(--line);padding:.38em .7em}
+@media(max-width:350px){.osh-catalog .osh-chapter>.osh-dish-grid{grid-template-columns:1fr}.osh-catalog.theme-kushi .osh-chapter:first-child .osh-card,.osh-catalog.theme-yakiniku .osh-chapter:first-child .osh-card{display:flex}}
 `;
 
-module.exports={version:'1.1.0',themes,css,art:require('./theme-illustrations.cjs')};
+module.exports={version:'1.2.0',themes,css,art:require('./theme-illustrations.cjs'),cardArt:require('./dish-illustrations.cjs')(themes)};

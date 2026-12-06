@@ -31,6 +31,7 @@ function UI(c){const a=A[c]||{name:'動くメニュー｜案件ページ'};retur
 ${feedbackJS}
 const themeData=${JSON.stringify(templateThemes.themes)};
 const themeArt=${JSON.stringify(templateThemes.art)};
+const demoCardArt=${JSON.stringify(templateThemes.cardArt)};
 const c=${JSON.stringify(c)}, isMenu=c!=='web', $=s=>document.querySelector(s), api='/api/'+c, state=$('#state'), key=new URLSearchParams(location.hash.slice(1)).get('key');let to=Number(new URLSearchParams(location.search).get('item'))||1;
 const clearKey=()=>{if(key)history.replaceState(null,'',location.pathname+location.search);};
 function recovery(){
@@ -152,7 +153,7 @@ function websiteProof(list,d){
  const switcher=(text,href,current)=>{const a=add('a',text,menu);a.href=href;if(current)a.setAttribute('aria-current','page');};
  switcher('提出内容','?preview=1',!demo);
  Object.entries(themeData).forEach(([k,t])=>switcher(t.name,'?preview=1&sample='+k,demo&&id===k));
- const shell=add('div','');shell.className='osh-shell theme-'+id;
+ const shell=add('div','');shell.className='osh-shell theme-'+id+(demo?' osh-catalog':'');
  const hero=add('div','',shell);hero.className='osh-hero';
  const mark=add('span',theme.name.slice(0,1),hero);mark.className='osh-mark';mark.setAttribute('aria-hidden','true');
  add('p',demo?theme.shop:d.siteName||'お店のメニュー',hero);
@@ -165,10 +166,30 @@ function websiteProof(list,d){
  const nav=add('nav','',shell);nav.className='osh-jumps';nav.setAttribute('aria-label','料理の種類');
  groups.forEach(([title],i)=>{const a=add('a',title,nav);a.href='#menu-group-'+i;});
  const chapters=add('div','',shell);chapters.className='osh-chapters';
+ let detail;
+ if(demo){
+  const d=add('dialog','',shell);d.className='osh-dish-dialog';d.setAttribute('aria-labelledby','demo-dish-title');
+  const close=add('button','閉じる',d);close.type='button';close.className='osh-dish-close';close.autofocus=true;
+  const art=add('div','',d);art.className='osh-card-art';art.setAttribute('aria-hidden','true');
+  const title=add('h2','',d);title.id='demo-dish-title';
+  const amount=add('strong','',d),description=add('p','',d);
+  let opener;
+  close.onclick=()=>d.close();d.onclose=()=>opener?.focus();
+  d.onclick=e=>{if(e.target!==d)return;const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close();};
+  detail=(x,button,svg)=>{opener=button;art.innerHTML=svg;title.textContent=x.name;amount.textContent=priceText(String(x.price));description.textContent=x.description;d.showModal();};
+ }
  groups.forEach(([title,items],i)=>{
   const group=add('div','',chapters);group.className='osh-chapter';group.id='menu-group-'+i;
-  add('h2',title,group);const dishes=add('div','',group);
+  add('h2',title,group);const dishes=add('div','',group);if(demo)dishes.className='osh-dish-grid';
   for(const x of items){
+   if(demo){
+    const card=add('button','',dishes);card.type='button';card.className='osh-card';card.setAttribute('aria-haspopup','dialog');
+    const visual=add('span','',card);visual.className='osh-card-art';visual.setAttribute('aria-hidden','true');
+    const svg=demoCardArt[id][x.name];visual.innerHTML=svg;
+    const copy=add('span','',card);copy.className='osh-card-copy';add('strong',x.name,copy);
+    const footer=add('span','',copy);footer.className='osh-card-bottom';add('b',priceText(String(x.price)),footer);add('span','詳細を見る',footer);
+    card.onclick=()=>detail(x,card,svg);continue;
+   }
    const item=add('article','',dishes);item.className='osh-dish';
    if(!demo&&x.hasPhoto){const im=add('img','',item);im.alt=x.name;im.src=api+'/photo/'+x.slot;}
    const line=add('div','',item);line.className='osh-row';

@@ -7,6 +7,8 @@ for(const [id,t] of Object.entries(bank.themes)){
  assert.match(bank.css,new RegExp('\\.theme-'+id));
  assert.ok(t.groups.length>=3);
  assert.match(bank.art[id],/^<svg/);
+ assert.deepEqual(Object.keys(bank.cardArt[id]),t.groups.flatMap(([,d])=>d.map(([name])=>name)));
+ assert.ok(Object.values(bank.cardArt[id]).every(svg=>/^<svg/.test(svg)));
  assert.ok(t.groups.every(([name,rows])=>name&&rows.every(r=>r[0]&&Number.isInteger(r[1])&&r[2])));
 }
 const context={exports:{},require:id=>id==='node:crypto'?require(id):id==='./themes.cjs'?bank:new Proxy({},{get:()=>class{}})};
@@ -21,8 +23,15 @@ vm.runInNewContext(fs.readFileSync(resolve(__dirname,'index.cjs'),'utf8'),contex
  const test=()=>{setTimeout(()=>{
   const q=new URLSearchParams(location.search), s=q.get('sample'), proof=q.get('preview'), el=document.querySelector('#work');
   let pass=false;
-  if(proof&&s)pass=Boolean(el.querySelector('.theme-'+s+' .osh-hero-art svg')&&el.querySelector('.theme-'+s+' .osh-chapter')&&el.querySelectorAll('.osh-switch a').length===7&&el.querySelector('.osh-switch [aria-current=page]')?.getAttribute('href')?.includes(s)&&el.textContent.includes('架空')&&!el.textContent.includes('提出された料理')&&!el.querySelector('img[src*="/photo/"]'));
-  else if(proof)pass=Boolean(el.querySelector('.theme-sushi img[src="/api/practice/photo/1"]')&&el.textContent.includes('提出された料理')&&el.textContent.includes('700円')&&!el.textContent.includes('非表示の依頼メモ')&&!el.querySelector('video')&&!el.querySelector('.osh-hero-art'));
+  if(proof&&s){
+   pass=Boolean(el.querySelector('.theme-'+s+' .osh-hero-art svg')&&el.querySelector('.theme-'+s+' .osh-chapter')&&el.querySelectorAll('.osh-switch a').length===7&&el.querySelector('.osh-switch [aria-current=page]')?.getAttribute('href')?.includes(s)&&el.textContent.includes('架空')&&!el.textContent.includes('提出された料理')&&!el.querySelector('img[src*="/photo/"]'));
+   const cards=[...el.querySelectorAll('.osh-card')],d=el.querySelector('.osh-dish-dialog');
+   pass=pass&&cards.length>=5&&cards.every(c=>c.querySelector('svg')&&c.getAttribute('aria-haspopup')==='dialog');
+   const first=cards[0];
+   first?.click();pass=pass&&d.open&&d.querySelector('h2')?.textContent===first.querySelector('strong')?.textContent&&Boolean(d.querySelector('svg'));
+   d.querySelector('button').click();pass=pass&&!d.open;
+  }
+  else if(proof)pass=Boolean(el.querySelector('.theme-sushi img[src="/api/practice/photo/1"]')&&el.textContent.includes('提出された料理')&&el.textContent.includes('700円')&&!el.textContent.includes('非表示の依頼メモ')&&!el.querySelector('video')&&!el.querySelector('.osh-hero-art')&&!el.querySelector('.osh-card'));
   else pass=Boolean(el.firstElementChild.querySelector('a[href="?preview=1"]')&&el.querySelector('#item-1 video')&&!el.querySelector('.osh-shell'));
   document.body.dataset.test=pass&&document.documentElement.scrollWidth<=window.innerWidth+1?'passed':'failed';
  },25)};
