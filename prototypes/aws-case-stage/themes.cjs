@@ -40,6 +40,7 @@ const css = String.raw`
 .osh-shell .osh-hero p{letter-spacing:.1em;font-weight:600;color:var(--accent)}
 .osh-shell .osh-hero h1{margin:.1em 0 .28em;line-height:1.2}
 .osh-shell .osh-hero .osh-intro{font:inherit;letter-spacing:0;color:inherit;max-width:24em}
+.osh-hero-art{margin:1.15rem 0 0;overflow:hidden;border:1px solid var(--line)}.osh-hero-art svg{display:block;width:100%;height:auto}.theme-italian .osh-hero-art{transform:rotate(-1deg);margin-inline:.24rem}.theme-yakiniku .osh-hero-art{border-color:#a78364}.theme-chinese .osh-hero-art{margin:.92rem .6rem 0}
 .osh-mark{font-family:serif;font-weight:600;font-size:clamp(3rem,11vw,7rem);line-height:1;position:absolute;top:.05em;right:0;color:var(--accent);opacity:.12;z-index:-1;pointer-events:none}
 .osh-jumps{display:flex;gap:.42rem .8rem;flex-wrap:wrap;margin:.8rem 0 1.3rem;font-size:.87rem}
 .osh-shell .osh-jumps a{color:var(--ink);text-underline-offset:.3em;padding:.28rem 0}
@@ -88,4 +89,4 @@ const css = String.raw`
 @media(max-width:460px){.theme-italian .osh-chapter{grid-template-columns:1fr}.osh-shell .osh-hero h1{font-size:2.15rem}.osh-switch a{padding-inline:.55rem}.osh-shell .osh-row{gap:.5rem}}
 `;
 
-module.exports={version:'1.0.0',themes,css};
+module.exports={version:'1.1.0',themes,css,art:require('./theme-illustrations.cjs')};

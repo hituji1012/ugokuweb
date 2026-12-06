@@ -30,6 +30,7 @@ function busy(b,caption){
 function UI(c){const a=A[c]||{name:'動くメニュー｜案件ページ'};return html(a.name,'<p>'+(c==='web'?'ウェブ制作の内容を提出するページです。':'今のお店のメニューと、動かしたい料理の元写真・品名・表示価格を提出できます。')+'</p><p class="sub">提出には、受付時に登録したメールでの本人確認が必要です。</p><section id="entry"><form id="login"><label>受付時に登録したメールアドレス<input id="email" type="email" autocomplete="email" required></label><button id="send" type="submit">ログインメールを送る</button></form><p id="state" role="status" aria-atomic="true"></p></section><div id="work"></div>',`
 ${feedbackJS}
 const themeData=${JSON.stringify(templateThemes.themes)};
+const themeArt=${JSON.stringify(templateThemes.art)};
 const c=${JSON.stringify(c)}, isMenu=c!=='web', $=s=>document.querySelector(s), api='/api/'+c, state=$('#state'), key=new URLSearchParams(location.hash.slice(1)).get('key');let to=Number(new URLSearchParams(location.search).get('item'))||1;
 const clearKey=()=>{if(key)history.replaceState(null,'',location.pathname+location.search);};
 function recovery(){
@@ -156,7 +157,10 @@ function websiteProof(list,d){
  const mark=add('span',theme.name.slice(0,1),hero);mark.className='osh-mark';mark.setAttribute('aria-hidden','true');
  add('p',demo?theme.shop:d.siteName||'お店のメニュー',hero);
  add('h1',demo?theme.title:'おしながき',hero);
- if(demo)add('p',theme.intro,hero).className='osh-intro';
+ if(demo){
+  add('p',theme.intro,hero).className='osh-intro';
+  if(Object.hasOwn(themeArt,id)){const art=add('figure','',hero);art.className='osh-hero-art';art.setAttribute('aria-hidden','true');art.innerHTML=themeArt[id];}
+ }
  const groups=demo?theme.groups.map(([title,items])=>[title,items.map(([name,price,description])=>({name,price,description}))]):[['掲載予定の料理',d.items]];
  const nav=add('nav','',shell);nav.className='osh-jumps';nav.setAttribute('aria-label','料理の種類');
  groups.forEach(([title],i)=>{const a=add('a',title,nav);a.href='#menu-group-'+i;});
