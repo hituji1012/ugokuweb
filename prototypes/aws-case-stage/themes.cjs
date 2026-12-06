@@ -1,0 +1,91 @@
+'use strict';
+
+// Public demo copy only. Client records and original images are never stored here.
+const themes=Object.freeze({
+ sushi:{name:'鮨',shop:'鮨 しおり',title:'鮨のおしながき',intro:'一貫ずつ、季節の味を。',hint:'握り・巻物・汁物',layout:'一貫ずつ選ぶ、写真と余白の仕立て',groups:[
+  ['握り',[['車海老',700,'甘みと香りを楽しむ、ふっくらした一貫。'],['漬けまぐろ',620,'赤身の旨みを引き立てる、醤油の香り。']]],
+  ['巻物',[['おしんこ巻',480,'歯ざわりのよい箸休め。'],['鉄火巻',650,'赤身を海苔の香りで包んで。']]],
+  ['汁物',[['赤だし',380,'食事の締めに。']]]]},
+ kushi:{name:'串',shop:'炭火串焼 すみの音',title:'串のおしながき',intro:'一本ずつ焼き上げる、炭火の香り。',hint:'盛り合わせ・串・野菜',layout:'まず盛り合わせ、次に一本ずつ選べる串札',groups:[
+  ['まずは炭火の盛り合わせ',[['おまかせ五本',1380,'定番の串を、一皿で。']]],
+  ['串を一本から',[['ねぎま',280,'鶏ももと長ねぎ。'],['手ごねつくね',340,'ふんわりした食感。'],['砂肝',260,'歯ごたえと塩。']]],
+  ['野菜串',[['しいたけ',240,'軸まで香ばしく。'],['ししとう',220,'炭火でさっと。']]]]},
+ yakiniku:{name:'焼肉',shop:'焼肉 火入れ',title:'肉のおしながき',intro:'部位ごとの食感を、焼きたてで。',hint:'盛り合わせ・赤身・締め',layout:'看板の盛り合わせを大きく、部位はカードで比較',groups:[
+  ['看板の一皿',[['赤身三種の盛り合わせ',2980,'まずは部位ごとの食感を食べ比べ。']]],
+  ['肉を選ぶ',[['厚切りタン',1680,'歯切れのよい厚切り。'],['上ハラミ',1580,'香ばしく、やわらかな赤身。'],['カルビ',1280,'焼いた脂の甘みを。']]],
+  ['締め',[['冷麺',880,'さっぱりした一杯。']]]]},
+ izakaya:{name:'居酒屋',shop:'酒と小皿 ひと息',title:'酒と肴のおしながき',intro:'一杯目のあてから、締めの一品まで。',hint:'すぐ出る肴・温かい一品・飲み物',layout:'肴とドリンクを行き来しやすい、見出し付きの一覧',groups:[
+  ['まずの肴',[['塩もみきゅうり',390,'とりあえずの一皿。'],['お造り三点',1280,'今日の魚を三つ。']]],
+  ['温かい一品',[['だし巻き玉子',580,'出汁をきかせて焼きたてで。'],['豚の角煮',780,'じっくり炊いた豚バラ。']]],
+  ['飲み物',[['レモンサワー',550,'後味すっきり。'],['季節の日本酒',760,'一合。']]],
+  ['締め',[['焼きおにぎり',420,'香ばしい醤油仕立て。']]]]},
+ chinese:{name:'中華',shop:'町中華 花皿',title:'中華のお品書き',intro:'みんなで囲む、一皿と一杯。',hint:'点心・大皿・麺飯',layout:'点心、大皿、麺飯を料理の用途で分ける',groups:[
+  ['点心',[['焼き餃子 六個',550,'焼き目は香ばしく、中はふっくら。'],['海老焼売 四個',650,'海老の食感を残して。']]],
+  ['大皿料理',[['黒酢酢豚',1280,'黒酢のコクと香り。'],['麻婆豆腐',980,'香り高い山椒仕立て。']]],
+  ['麺・飯',[['五目炒飯',880,'具だくさんの定番。'],['葱そば',840,'葱の香りをきかせた一杯。']]]]},
+ italian:{name:'イタリアン',shop:'Trattoria Oliva',title:'お食事のメニュー',intro:'前菜からパスタ、最後は甘い一皿へ。',hint:'前菜・パスタ・メイン・ドルチェ',layout:'一皿を写真で見せ、コース順に読める誌面',groups:[
+  ['前菜',[['季節野菜のグリル',950,'オリーブオイルと岩塩で。'],['生ハムとルッコラ',1180,'香りと塩気をひと皿に。']]],
+  ['パスタ',[['トマトとバジルのスパゲッティ',1480,'トマトの酸味とフレッシュバジル。'],['きのこのリゾット',1580,'米にきのこの旨みを含ませて。']]],
+  ['メイン',[['豚肩ロースのロースト',2180,'香ばしく焼き、肉汁を閉じ込めて。']]],
+  ['ドルチェ',[['自家製ティラミス',680,'食後に、ほろ苦い一皿。']]]]}
+});
+
+const css = String.raw`
+.osh-switch{display:flex;flex-wrap:wrap;gap:.36rem;margin:0 0 .8rem;align-items:center;font-size:.85rem}
+.osh-switch a{border:1px solid #859396;padding:.42rem .66rem;border-radius:3px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;box-sizing:border-box}
+.osh-switch a[aria-current]{background:#242f32;color:white!important;border-color:#242f32}
+.osh-shell{--ink:#172626;--bg:#f3f5f3;--line:#9aada7;--accent:#2c5b52;--card:#fff;background:var(--bg);color:var(--ink);padding:clamp(1rem,4.5vw,2.35rem);margin:0;min-width:0;border:1px solid var(--line)}
+.osh-shell h1,.osh-shell h2,.osh-shell h3,.osh-shell p{overflow-wrap:anywhere}
+.osh-shell .osh-hero{border-bottom:1px solid var(--line);padding:1.4rem 0 1.8rem;position:relative;isolation:isolate}
+.osh-shell .osh-hero p{letter-spacing:.1em;font-weight:600;color:var(--accent)}
+.osh-shell .osh-hero h1{margin:.1em 0 .28em;line-height:1.2}
+.osh-shell .osh-hero .osh-intro{font:inherit;letter-spacing:0;color:inherit;max-width:24em}
+.osh-mark{font-family:serif;font-weight:600;font-size:clamp(3rem,11vw,7rem);line-height:1;position:absolute;top:.05em;right:0;color:var(--accent);opacity:.12;z-index:-1;pointer-events:none}
+.osh-jumps{display:flex;gap:.42rem .8rem;flex-wrap:wrap;margin:.8rem 0 1.3rem;font-size:.87rem}
+.osh-shell .osh-jumps a{color:var(--ink);text-underline-offset:.3em;padding:.28rem 0}
+.osh-chapters{display:grid;gap:1.3rem}
+.osh-chapter{display:grid;gap:.55rem;scroll-margin-top:.75rem}
+.osh-chapter h2{font-size:1.25rem;margin:0;color:var(--accent)}
+.osh-chapter>div{display:grid;gap:.42rem}
+.osh-dish{background:var(--card);padding:.8rem .85rem}
+.osh-dish h3{font-size:1rem;font-weight:650;margin:0}
+.osh-dish .osh-row{padding-top:0}
+.osh-dish .osh-row p{font-weight:650}
+.osh-dish>p{margin:.25em 0 0;font-size:.84em;opacity:.82}
+.osh-dish img{display:block;max-width:100%;height:auto;width:100%;margin-bottom:.72em;aspect-ratio:4/3;object-fit:contain;background:#172225}
+.osh-shell .osh-foot{margin-top:1.3rem;color:inherit;border-color:var(--line)}
+.theme-sushi .osh-hero{border-block:3px double var(--line)}
+.theme-sushi h2,.theme-sushi h3{font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.theme-sushi .osh-dish{border-bottom:1px solid var(--line);background:transparent}
+.theme-kushi{--ink:#2e241d;--bg:#fff4d6;--line:#ac8d66;--accent:#7a3424;--card:#fffaf0}
+.theme-kushi .osh-hero{padding-inline:1em;border-left:6px solid var(--accent);background:repeating-linear-gradient(120deg,transparent 0 18px,#c9975744 18px 21px)}
+.theme-kushi .osh-chapter:first-child .osh-dish{border:2px solid var(--line);font-size:1.11em}
+.theme-kushi .osh-dish{border-left:4px solid var(--line)}
+.theme-yakiniku{--ink:#f9f2e8;--bg:#231d1b;--line:#957968;--accent:#ffbc84;--card:#342724}
+.theme-yakiniku .osh-hero h1,.theme-yakiniku .osh-chapter h2{font-family:system-ui,sans-serif;font-weight:850}
+.theme-yakiniku .osh-chapter:first-child .osh-dish{min-height:7em;display:grid;align-content:center;border:1px solid var(--accent);background:repeating-linear-gradient(130deg,#6a3927 0 12px,#5b3428 12px 15px)}
+.theme-yakiniku .osh-chapter:nth-child(2)>div{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+.theme-yakiniku .osh-row{flex-wrap:wrap;gap:.15em .65em}
+.theme-izakaya{--ink:#17363b;--bg:#e4eded;--line:#8aa4a7;--accent:#155866;--card:#f8fcfa}
+.theme-izakaya .osh-hero{background:var(--accent);padding-inline:1rem;color:white}
+.theme-izakaya .osh-hero p{color:#e4eded}
+.theme-izakaya .osh-chapters{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.theme-izakaya .osh-chapter{align-content:start}
+.theme-izakaya .osh-chapter h2{border-bottom:2px solid var(--line);padding-bottom:.3em}
+.theme-chinese{--ink:#301818;--bg:#fff7e8;--line:#af6058;--accent:#912f2d;--card:#fffaf5}
+.theme-chinese .osh-hero{text-align:center;border:3px double var(--line);background:radial-gradient(circle at 50% 140%,#d44b3029 0 54%,transparent 55%)}
+.theme-chinese .osh-hero .osh-intro{margin-inline:auto}
+.theme-chinese .osh-mark{left:0;right:0;top:.07em;font-size:6rem}
+.theme-chinese .osh-jumps{justify-content:center}
+.theme-chinese .osh-chapter h2{display:flex;align-items:center;gap:.6em}
+.theme-chinese .osh-chapter h2::before,.theme-chinese .osh-chapter h2::after{content:"";height:1px;background:var(--line);flex:1}
+.theme-chinese .osh-dish{border-bottom:1px dashed var(--line)}
+.theme-italian{--ink:#243125;--bg:#faf4df;--line:#9aa27c;--accent:#3d5733;--card:#fffbed}
+.theme-italian .osh-hero{border-bottom:2px solid var(--line);background:linear-gradient(140deg,#d8e1b9 0 39%,transparent 39%);padding-inline:1rem}
+.theme-italian .osh-hero h1,.theme-italian .osh-chapter h2{font-family:Georgia,"Yu Mincho",serif;font-weight:500}
+.theme-italian .osh-chapter{grid-template-columns:minmax(6em,1fr) 3fr;border-top:1px solid var(--line);padding-top:.55em}
+.theme-italian .osh-dish{border-bottom:1px dotted var(--line);background:transparent}
+@media(max-width:460px){.theme-italian .osh-chapter{grid-template-columns:1fr}.osh-shell .osh-hero h1{font-size:2.15rem}.osh-switch a{padding-inline:.55rem}.osh-shell .osh-row{gap:.5rem}}
+`;
+
+module.exports={version:'1.0.0',themes,css};
